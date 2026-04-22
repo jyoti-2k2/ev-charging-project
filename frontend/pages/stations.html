@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>All Stations — EV Charge Delhi</title>
+<link rel="stylesheet" href="../css/global.css"/>
+<link rel="stylesheet" href="../css/stations.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-logo">
+    <span class="logo-bolt">⚡</span>
+    <span class="logo-text">EV<span class="logo-accent">Charge</span></span>
+  </div>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Map</a>
+    <a href="stations.html" class="nav-link active">Stations</a>
+    <a href="reservations.html" class="nav-link">My Reservations</a>
+    <a href="analytics.html" class="nav-link">Analytics</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>All EV Charging Stations</h1>
+  <p>Browse all <span id="totalCount">–</span> stations across Delhi NCR</p>
+</div>
+
+<div class="stations-controls">
+  <input id="searchInput" type="text" placeholder="🔍  Search by name, address, vendor…" oninput="filterTable()"/>
+  <select id="cityFilter" onchange="filterTable()">
+    <option value="">All Cities</option>
+  </select>
+  <select id="vendorFilter" onchange="filterTable()">
+    <option value="">All Vendors</option>
+  </select>
+  <select id="statusFilter" onchange="filterTable()">
+    <option value="">Any Status</option>
+    <option value="available">Available</option>
+    <option value="moderate">Moderate</option>
+    <option value="busy">Busy</option>
+  </select>
+  <select id="sortBy" onchange="filterTable()">
+    <option value="name">Sort: Name</option>
+    <option value="congestion">Sort: Congestion</option>
+    <option value="chargers">Sort: Chargers</option>
+    <option value="available">Sort: Available</option>
+  </select>
+</div>
+
+<div class="table-wrap">
+  <table class="stations-table">
+    <thead>
+      <tr>
+        <th>Station</th>
+        <th>Vendor</th>
+        <th>City</th>
+        <th>Chargers</th>
+        <th>Available</th>
+        <th>Congestion</th>
+        <th>Status</th>
+        <th>Timing</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="stationsBody">
+      <tr><td colspan="9" class="loading-row">Loading stations…</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="pagination" id="pagination"></div>
+
+<!-- Reuse station modal from index -->
+<div id="stationModal" class="modal hidden">
+  <div class="modal-overlay" onclick="closeModal()"></div>
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <h2 id="mName"></h2>
+        <p id="mVendor" class="modal-vendor"></p>
+      </div>
+      <div id="mStatusBadge" class="status-badge"></div>
+    </div>
+    <div class="modal-tabs">
+      <button class="mtab active" onclick="switchTab('info')">Info</button>
+      <button class="mtab" onclick="switchTab('forecast')">Forecast</button>
+      <button class="mtab" onclick="switchTab('book')">Book Slot</button>
+    </div>
+    <div id="tab-info" class="tab-panel">
+      <div class="info-grid">
+        <div class="info-card"><span class="ic-label">Address</span><span id="mAddress" class="ic-value"></span></div>
+        <div class="info-card"><span class="ic-label">Timing</span><span id="mTiming" class="ic-value"></span></div>
+        <div class="info-card"><span class="ic-label">⚡ Charger Type</span><span id="mChargerType" class="ic-value"></span></div>
+        <div class="info-card"><span class="ic-label">🔌 Total Chargers</span><span id="mChargers" class="ic-value"></span></div>
+        <div class="info-card"><span class="ic-label">Available</span><span id="mAvailable" class="ic-value"></span></div>
+        <div class="info-card"><span class="ic-label">Cost/Unit</span><span id="mCost" class="ic-value"></span></div>
+        <div class="info-card"><span class="ic-label">Payment</span><span id="mPayment" class="ic-value"></span></div>
+        <div class="info-card"><span class="ic-label">👤 Staff</span><span id="mStaff" class="ic-value"></span></div>
+        <div class="info-card"><span class="ic-label">📞 Contact</span><span id="mContact" class="ic-value"></span></div>
+        <div class="info-card"><span class="ic-label">Charging Type</span><span id="mChargingType" class="ic-value"></span></div>
+      </div>
+      <div class="congestion-bar-wrap">
+        <div class="cbar-label"><span>Live Congestion</span><span id="mCongestion" class="cbar-pct">–%</span></div>
+        <div class="cbar-track"><div id="mCongestionBar" class="cbar-fill"></div></div>
+        <p id="mWait" class="wait-label"></p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="navigateToStation()">🗺 Navigate</button>
+        <button class="btn-secondary" onclick="switchTab('book')">📅 Book Slot</button>
+      </div>
+    </div>
+    <div id="tab-forecast" class="tab-panel hidden">
+      <h4 class="forecast-title">12-Hour Congestion Forecast</h4>
+      <div id="forecastChart" class="forecast-chart"></div>
+    </div>
+    <div id="tab-book" class="tab-panel hidden">
+      <form id="bookingForm" class="booking-form" onsubmit="submitBooking(event)">
+        <div class="form-row"><label>Your Name *</label><input type="text" id="bName" required/></div>
+        <div class="form-row"><label>Phone</label><input type="tel" id="bPhone"/></div>
+        <div class="form-row"><label>Vehicle Type *</label>
+          <select id="bVehicle" required>
+            <option value="">Select</option>
+            <option>2-Wheeler (EV Scooter/Bike)</option>
+            <option>3-Wheeler (E-Rickshaw)</option>
+            <option>4-Wheeler (EV Car)</option>
+          </select>
+        </div>
+        <div class="form-row"><label>Vehicle Number</label><input type="text" id="bVehicleNum"/></div>
+        <div class="form-row"><label>Date *</label><input type="date" id="bDate" required/></div>
+        <div class="form-row"><label>Time Slot *</label><select id="bTimeSlot" required><option value="">Select time</option></select></div>
+        <div class="form-row"><label>Duration (hrs)</label>
+          <select id="bDuration"><option value="1">1 hr</option><option value="2">2 hrs</option><option value="3">3 hrs</option></select>
+        </div>
+        <div id="costEstimate" class="cost-estimate hidden"></div>
+        <button type="submit" class="btn-primary btn-full">Confirm Reservation</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="../js/api.js"></script>
+<script src="../js/modal.js"></script>
+<script src="../js/booking.js"></script>
+<script src="../js/stations-page.js"></script>
+</body>
+</html>

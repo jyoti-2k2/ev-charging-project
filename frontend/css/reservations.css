@@ -1,0 +1,161 @@
+/* ── reservations.css ── */
+
+.res-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2rem; border-bottom: 1px solid var(--border);
+  gap: 1rem; flex-wrap: wrap;
+}
+
+.res-tabs { display: flex; gap: 4px; background: var(--bg3); border-radius: 10px; padding: 4px; }
+.rtab {
+  padding: 8px 16px; border-radius: 8px;
+  background: transparent; border: none; color: var(--muted);
+  cursor: pointer; font-size: 0.88rem; transition: all 0.2s;
+}
+.rtab.active { background: var(--bg2); color: var(--text); }
+
+.reservations-grid {
+  padding: 1.5rem 2rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 1rem;
+}
+
+/* Reservation card */
+.res-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.25rem;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.res-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+.res-card-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 1rem;
+}
+.res-id {
+  font-family: var(--font-head); font-size: 0.75rem;
+  color: var(--accent); letter-spacing: 1px;
+  background: rgba(0,229,160,0.1); padding: 3px 10px;
+  border-radius: 6px; border: 1px solid rgba(0,229,160,0.2);
+}
+
+.res-station-name {
+  font-family: var(--font-head); font-size: 1.05rem; font-weight: 700;
+  color: var(--text); margin-bottom: 4px;
+}
+.res-station-addr { font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem; }
+
+.res-details {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; margin-bottom: 1rem;
+}
+.rd-item {
+  background: var(--bg3); border-radius: 8px; padding: 10px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.rd-label { font-size: 0.7rem; color: var(--muted); }
+.rd-value { font-size: 0.88rem; font-weight: 500; color: var(--text); }
+
+.res-card-actions { display: flex; gap: 8px; }
+.res-card-actions button { flex: 1; }
+
+.btn-navigate {
+  padding: 10px; border-radius: 8px;
+  background: var(--accent); color: #0b0f1a;
+  border: none; cursor: pointer;
+  font-family: var(--font-head); font-weight: 700;
+  font-size: 0.85rem; transition: all 0.2s;
+}
+.btn-navigate:hover { background: #00ffc3; transform: translateY(-1px); }
+
+.btn-cancel-res {
+  padding: 10px; border-radius: 8px;
+  background: transparent; border: 1px solid rgba(239,68,68,0.3);
+  color: var(--red); cursor: pointer; font-size: 0.85rem;
+  transition: all 0.2s;
+}
+.btn-cancel-res:hover { background: rgba(239,68,68,0.1); }
+
+/* Status colours on cards */
+.res-card.confirmed { border-top: 3px solid var(--green); }
+.res-card.completed { border-top: 3px solid var(--muted); opacity: 0.7; }
+.res-card.cancelled { border-top: 3px solid var(--red); opacity: 0.6; }
+
+/* Empty state */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1rem;
+  padding: 4rem 2rem; text-align: center;
+}
+.empty-icon { font-size: 4rem; }
+.empty-state h3 { font-family: var(--font-head); font-size: 1.5rem; }
+.empty-state p { color: var(--muted); }
+.empty-state.hidden { display: none; }
+
+/* ── NAVIGATION MODAL ─────────────────────────── */
+.nav-modal-card { max-width: 700px; }
+.nav-modal-title {
+  font-family: var(--font-head); font-size: 1.4rem; font-weight: 800;
+  margin-bottom: 6px;
+}
+.nav-station-name { font-size: 1.1rem; font-weight: 600; color: var(--accent); }
+.nav-station-addr { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
+
+.nav-map-container {
+  height: 280px; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--border); margin-bottom: 1rem;
+}
+
+.nav-info-row {
+  display: flex; gap: 12px; margin-bottom: 1rem;
+}
+.nav-info-box {
+  flex: 1; background: var(--bg3); border-radius: 10px; padding: 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  border: 1px solid var(--border);
+}
+.nav-info-box span {
+  font-family: var(--font-head); font-size: 1.1rem; font-weight: 700;
+  color: var(--accent);
+}
+.nav-info-box small { font-size: 0.75rem; color: var(--muted); }
+
+.nav-open-buttons {
+  display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap;
+}
+.btn-nav-app {
+  flex: 1; min-width: 140px; padding: 12px;
+  border-radius: 10px; text-align: center;
+  text-decoration: none; font-weight: 700; font-size: 0.85rem;
+  transition: all 0.2s; border: 1px solid var(--border);
+}
+.btn-google { background: rgba(66,133,244,0.1); color: #4285f4; border-color: rgba(66,133,244,0.3); }
+.btn-google:hover { background: rgba(66,133,244,0.2); }
+.btn-apple { background: rgba(255,255,255,0.05); color: var(--text); }
+.btn-apple:hover { background: rgba(255,255,255,0.1); }
+.btn-waze { background: rgba(106,215,73,0.1); color: #6ad749; border-color: rgba(106,215,73,0.3); }
+.btn-waze:hover { background: rgba(106,215,73,0.2); }
+
+.nav-instruction {
+  background: var(--bg3); border-radius: 12px; padding: 1rem;
+  border: 1px solid var(--border);
+}
+.nav-instruction h4 {
+  font-family: var(--font-head); font-size: 0.9rem;
+  margin-bottom: 8px; color: var(--text);
+}
+.nav-instruction ol { padding-left: 1.2rem; }
+.nav-instruction li { font-size: 0.85rem; color: var(--muted); line-height: 1.8; }
+.nav-note { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+.nav-note strong { color: var(--text); }
+
+/* Confirm modal */
+.confirm-card { max-width: 400px; padding: 2rem; text-align: center; }
+.confirm-card h3 { font-family: var(--font-head); font-size: 1.3rem; margin-bottom: 8px; }
+.confirm-card p { color: var(--muted); margin-bottom: 1.5rem; }
+.confirm-actions { display: flex; gap: 12px; justify-content: center; }
+
+@media (max-width: 600px) {
+  .reservations-grid { grid-template-columns: 1fr; padding: 1rem; }
+  .nav-open-buttons { flex-direction: column; }
+}

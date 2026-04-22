@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>My Reservations — EV Charge Delhi</title>
+<link rel="stylesheet" href="../css/global.css"/>
+<link rel="stylesheet" href="../css/reservations.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-logo"><span class="logo-bolt">⚡</span><span class="logo-text">EV<span class="logo-accent">Charge</span></span></div>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Map</a>
+    <a href="stations.html" class="nav-link">Stations</a>
+    <a href="reservations.html" class="nav-link active">My Reservations</a>
+    <a href="analytics.html" class="nav-link">Analytics</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>My Reservations</h1>
+  <p>View, manage, and navigate to your booked charging slots</p>
+</div>
+
+<div class="res-toolbar">
+  <div class="res-tabs">
+    <button class="rtab active" onclick="filterByStatus('all')">All</button>
+    <button class="rtab" onclick="filterByStatus('confirmed')">Confirmed</button>
+    <button class="rtab" onclick="filterByStatus('completed')">Completed</button>
+    <button class="rtab" onclick="filterByStatus('cancelled')">Cancelled</button>
+  </div>
+  <button class="btn-primary" onclick="window.location.href='index.html'">+ New Reservation</button>
+</div>
+
+<div id="reservationsList" class="reservations-grid">
+  <div class="loading-pulse">
+    <div class="pulse-item"></div><div class="pulse-item"></div>
+  </div>
+</div>
+
+<div id="emptyState" class="empty-state hidden">
+  <div class="empty-icon">🔌</div>
+  <h3>No reservations yet</h3>
+  <p>Find a charging station and book your first slot!</p>
+  <a href="index.html" class="btn-primary">Find Stations</a>
+</div>
+
+<!-- Navigation Modal -->
+<div id="navModal" class="modal hidden">
+  <div class="modal-overlay" onclick="closeNavModal()"></div>
+  <div class="modal-card nav-modal-card">
+    <button class="modal-close" onclick="closeNavModal()">✕</button>
+    <h2 class="nav-modal-title">🗺 Navigate to Station</h2>
+    <p id="navStationName" class="nav-station-name"></p>
+    <p id="navStationAddr" class="nav-station-addr"></p>
+
+    <div id="navMap" class="nav-map-container"></div>
+
+    <div class="nav-info-row">
+      <div class="nav-info-box">
+        <span id="navDistance">–</span>
+        <small>Distance</small>
+      </div>
+      <div class="nav-info-box">
+        <span id="navDuration">–</span>
+        <small>Est. Time</small>
+      </div>
+      <div class="nav-info-box">
+        <span id="navStatus">–</span>
+        <small>Station Status</small>
+      </div>
+    </div>
+
+    <div class="nav-open-buttons">
+      <a id="navGoogleLink" href="#" target="_blank" class="btn-nav-app btn-google">
+        📱 Open in Google Maps
+      </a>
+      <a id="navAppleLink" href="#" target="_blank" class="btn-nav-app btn-apple">
+        🗺 Open in Apple Maps
+      </a>
+      <a id="navWazeLink" href="#" target="_blank" class="btn-nav-app btn-waze">
+        Open in Waze
+      </a>
+    </div>
+
+    <div class="nav-instruction">
+      <h4>How navigation works:</h4>
+      <ol>
+        <li>Click "Open in Google Maps" (or your preferred app)</li>
+        <li>The app will open with directions from your current location to the charging station</li>
+        <li>Follow turn-by-turn directions to arrive at the station</li>
+      </ol>
+      <p class="nav-note"><strong>Your current location</strong> is detected automatically via browser GPS. Allow location access when prompted.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Confirmation -->
+<div id="cancelModal" class="modal hidden">
+  <div class="modal-overlay" onclick="closeCancelModal()"></div>
+  <div class="modal-card confirm-card">
+    <h3>Cancel Reservation?</h3>
+    <p>Are you sure you want to cancel reservation <strong id="cancelResId"></strong>?</p>
+    <div class="confirm-actions">
+      <button class="btn-secondary" onclick="closeCancelModal()">Keep it</button>
+      <button class="btn-danger" onclick="confirmCancel()">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/reservations.js"></script>
+</body>
+</html>
